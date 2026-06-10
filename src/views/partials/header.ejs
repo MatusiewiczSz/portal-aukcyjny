@@ -1,0 +1,25 @@
+<header>
+    <nav>
+        <div>
+            <a href="/">Portal Aukcyjny</a>
+        </div>
+        <div>
+            <% if (session.user) { %>
+                <span style="margin-right: 1rem;">Zalogowany: <%= session.user.email %></span>
+                <% if (session.user.role === 'seller') { %>
+                    <a href="/seller/products">Moje produkty</a>
+                    <a href="/seller/orders">Zamówienia</a>
+                    <a href="/seller/reviews">Opinie</a>
+                <% } else { %>
+                    <a href="/client/products">Produkty</a>
+                    <a href="/client/cart">Koszyk</a>
+                    <a href="/client/orders">Moje zamówienia</a>
+                <% } %>
+                <a href="/auth/logout">Wyloguj</a>
+            <% } else { %>
+                <a href="/auth/login">Zaloguj</a>
+                <a href="/auth/register">Zarejestruj</a>
+            <% } %>
+        </div>
+    </nav>
+</header>

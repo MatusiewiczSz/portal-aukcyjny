@@ -1,0 +1,56 @@
+<div class="container">
+    <h2>Moje zamówienia</h2>
+
+    <% if (orders && orders.length > 0) { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nr zamówienia</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                    <th>Kwota</th>
+                    <th>Ilość produktów</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% orders.forEach(order => { %>
+                    <tr>
+                        <td><%= order._id.toString().substring(0, 8) %></td>
+                        <td><%= new Date(order.createdAt).toLocaleDateString('pl-PL') %></td>
+                        <td>
+                            <span style="padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: bold;
+                                <% if (order.status === 'pending') { %>
+                                    background-color: #fff3cd; color: #856404;
+                                <% } else if (order.status === 'confirmed') { %>
+                                    background-color: #d1ecf1; color: #0c5460;
+                                <% } else if (order.status === 'shipped') { %>
+                                    background-color: #d4edda; color: #155724;
+                                <% } else if (order.status === 'delivered') { %>
+                                    background-color: #d4edda; color: #155724;
+                                <% } else { %>
+                                    background-color: #f8d7da; color: #721c24;
+                                <% } %>
+                            ">
+                                <%= order.status === 'pending' ? 'Oczekujące' : 
+                                    order.status === 'confirmed' ? 'Potwierdzone' :
+                                    order.status === 'shipped' ? 'Wysłane' :
+                                    order.status === 'delivered' ? 'Dostarczone' : order.status %>
+                            </span>
+                        </td>
+                        <td><strong><%= order.total.toFixed(2) %> zł</strong></td>
+                        <td><%= order.items.length %> produktów</td>
+                        <td>
+                            <a href="/client/orders/<%= order._id %>" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.9rem;">Detale</a>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <div class="card">
+            <p>Nie masz żadnych zamówień.</p>
+            <a href="/client/products" class="btn">Przejdź do produktów</a>
+        </div>
+    <% } %>
+</div>

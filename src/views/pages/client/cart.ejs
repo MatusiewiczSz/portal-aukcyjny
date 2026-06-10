@@ -1,0 +1,90 @@
+<div class="container">
+    <h2>Koszyk</h2>
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <div>
+            <% if (cartItems && cartItems.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produkt</th>
+                            <th>Cena</th>
+                            <th>Ilość</th>
+                            <th>Razem</th>
+                            <th>Akcja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% cartItems.forEach(item => { %>
+                            <tr>
+                                <td>
+                                    <a href="/client/products/<%= item.productId %>">
+                                        <%= item.product.name %>
+                                    </a>
+                                </td>
+                                <td><%= item.product.price.toFixed(2) %> zł</td>
+                                <td>
+                                    <input type="number" 
+                                           value="<%= item.quantity %>" 
+                                           min="1" 
+                                           max="<%= item.product.stock %>"
+                                           onchange="updateQuantity('<%= item.productId %>', this.value)">
+                                </td>
+                                <td><%= item.itemTotal.toFixed(2) %> zł</td>
+                                <td>
+                                    <a href="/client/cart/remove/<%= item.productId %>" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;">Usuń</a>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <div class="card">
+                    <p>Twój koszyk jest pusty.</p>
+                    <a href="/client/products" class="btn">Przejdź do produktów</a>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Summary -->
+        <% if (cartItems && cartItems.length > 0) { %>
+            <div class="card">
+                <h3>Podsumowanie</h3>
+                <div style="padding: 1rem 0; border-bottom: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; margin: 0.5rem 0;">
+                        <span>Produkty:</span>
+                        <strong><%= cartItems.reduce((sum, item) => sum + item.quantity, 0) %> szt.</strong>
+                    </div>
+                </div>
+                <div style="padding: 1rem 0; border-bottom: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; font-size: 1.2rem;">
+                        <span>Razem:</span>
+                        <strong style="color: #28a745;"><%= total.toFixed(2) %> zł</strong>
+                    </div>
+                </div>
+                <a href="/client/checkout" class="btn btn-success" style="width: 100%; text-align: center; margin-top: 1rem;">Przejdź do kasy</a>
+                <a href="/client/products" class="btn" style="width: 100%; text-align: center; margin-top: 0.5rem;">Kontynuuj zakupy</a>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+function updateQuantity(productId, quantity) {
+    fetch('/client/cart/update/' + productId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'quantity=' + quantity
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Błąd: ' + data.error);
+        }
+    });
+}
+</script>

@@ -1,0 +1,12 @@
+<h2>Lista transakcji</h2>
+
+<ul>
+    <% transactions.forEach(t => { %>
+        <li>
+            <strong>Numer konta: <%= t.accountNumber %></strong> <br>
+            Kwota: <%= t.amount %> PLN <br>
+            Data: <%= new Date(t.date).toLocaleDateString() %> <br>
+            Notatka: <%= t.note %> <br>
+        </li>
+    <% }) %>
+</ul>

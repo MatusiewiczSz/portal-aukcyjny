@@ -1,0 +1,40 @@
+<div class="container">
+    <h2>Opinie o moich produktach</h2>
+
+    <% if (reviews && reviews.length > 0) { %>
+        <div>
+            <% reviews.forEach(review => { %>
+                <div class="card" style="margin-bottom: 1rem;">
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem;">
+                        <div>
+                            <h3 style="margin: 0 0 0.5rem 0;">Produkt <%= review.productId.toString().substring(0, 8) %></h3>
+                            
+                            <% if (review.rating) { %>
+                                <p style="margin: 0.5rem 0; color: #f39c12; font-weight: bold;">
+                                    <%= '⭐'.repeat(review.rating) %> <%= review.rating %>/5
+                                </p>
+                            <% } else if (review.likeDislike) { %>
+                                <p style="margin: 0.5rem 0; font-weight: bold;">
+                                    <%= review.likeDislike === 'like' ? '👍 Lubię' : '👎 Nie lubię' %>
+                                </p>
+                            <% } %>
+
+                            <p style="margin: 0.5rem 0; color: #666; font-size: 0.9rem;">
+                                <strong>Recenzent:</strong> <%= review.userId.toString().substring(0, 8) %>... | 
+                                <strong>Data:</strong> <%= new Date(review.createdAt).toLocaleDateString('pl-PL') %>
+                            </p>
+
+                            <p style="margin: 0.5rem 0; line-height: 1.6;">
+                                <%= review.comment || '(brak komentarza)' %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <div class="card">
+            <p>Nie masz jeszcze żadnych opinii na swoje produkty.</p>
+        </div>
+    <% } %>
+</div>

@@ -1,0 +1,81 @@
+<div class="container">
+    <h2>Zamówienia na moje produkty</h2>
+
+    <% if (orders && orders.length > 0) { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nr zamówienia</th>
+                    <th>Data</th>
+                    <th>Kupujący</th>
+                    <th>Wartość</th>
+                    <th>Status</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% orders.forEach(order => { %>
+                    <tr>
+                        <td><%= order._id.toString().substring(0, 8) %></td>
+                        <td><%= new Date(order.createdAt).toLocaleDateString('pl-PL') %></td>
+                        <td><%= order.buyerId.toString().substring(0, 8) %></td>
+                        <td><strong><%= order.total.toFixed(2) %> zł</strong></td>
+                        <td>
+                            <span style="padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: bold;
+                                <% if (order.status === 'pending') { %>
+                                    background-color: #fff3cd; color: #856404;
+                                <% } else if (order.status === 'confirmed') { %>
+                                    background-color: #d1ecf1; color: #0c5460;
+                                <% } else if (order.status === 'shipped') { %>
+                                    background-color: #d4edda; color: #155724;
+                                <% } else if (order.status === 'delivered') { %>
+                                    background-color: #d4edda; color: #155724;
+                                <% } else { %>
+                                    background-color: #f8d7da; color: #721c24;
+                                <% } %>
+                            ">
+                                <%= order.status === 'pending' ? 'Oczekujące' : 
+                                    order.status === 'confirmed' ? 'Potwierdzone' :
+                                    order.status === 'shipped' ? 'Wysłane' :
+                                    order.status === 'delivered' ? 'Dostarczone' : order.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <select onchange="updateOrderStatus('<%= order._id %>', this.value)" style="padding: 0.5rem;">
+                                <option value="<%= order.status %>" selected>Zmień status</option>
+                                <option value="confirmed">Potwierdź</option>
+                                <option value="shipped">Wyślij</option>
+                                <option value="delivered">Dostarczone</option>
+                            </select>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <div class="card">
+            <p>Nie masz żadnych zamówień na swoje produkty.</p>
+        </div>
+    <% } %>
+</div>
+
+<script>
+function updateOrderStatus(orderId, status) {
+    fetch('/seller/orders/' + orderId + '/status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'status=' + status
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Status zaktualizowany!');
+            location.reload();
+        } else {
+            alert('Błąd: ' + data.error);
+        }
+    });
+}
+</script>

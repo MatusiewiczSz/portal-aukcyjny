@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    ports:
+    - "3000:3000"
+    environment:
+    - PORT=3000
+    - MONGODB_URI=mongodb://mongo:27017/mongo
+    - DB_NAME=mongo
+    - SESSION_SECRET=dev
+    - CRYPTO_KEY=8d15d793c72ec7c854aa97ba5fd27e05553481e2be31aeb71542cb3320a8245f
+    - SALT=458c05feec86e3e4000eaeb706fff7ea
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - backend_network
+    volumes:
+      - .:/app
+      - /app/node_modules
+  mongo:
+    image: mongo:6.0
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      start_period: 10s
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - backend_network
+
+networks:
+  backend_network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    
